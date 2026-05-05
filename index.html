@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TEA Community — Member Registration V2.2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;700;800&family=JetBrains+Mono:wght@300;400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    .btn-wa {
+      background: #25d366; color: #fff;
+      box-shadow: 0 0 24px rgba(37,211,102,0.4);
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 12px 28px;
+      font-family: var(--fbody); font-size: 14px; font-weight: 700;
+      border: none; cursor: pointer; border-radius: var(--r);
+      text-decoration: none; transition: all var(--tr);
+      position: relative; overflow: hidden; white-space: nowrap;
+    }
+    .btn-wa:hover {
+      background: #1ebe5d;
+      box-shadow: 0 0 44px rgba(37,211,102,0.65);
+      transform: translateY(-2px);
+    }
+    .btn-wa svg { width: 18px; height: 18px; flex-shrink: 0; fill: white; }
+
+    .wa-float {
+      position: fixed; bottom: 28px; left: 28px; z-index: 400;
+      display: flex; align-items: center; gap: 10px;
+      background: #25d366; color: #fff;
+      font-family: var(--fbody); font-size: 13px; font-weight: 700;
+      padding: 13px 20px; border-radius: 50px;
+      text-decoration: none;
+      box-shadow: 0 4px 24px rgba(37,211,102,0.5);
+      transition: all 0.3s ease;
+      opacity: 0; pointer-events: none;
+      transform: translateY(20px);
+    }
+    .wa-float.show { opacity: 1; pointer-events: auto; transform: translateY(0); }
+    .wa-float:hover { background: #1ebe5d; box-shadow: 0 6px 36px rgba(37,211,102,0.7); transform: translateY(-3px); }
+    .wa-float svg { width: 18px; height: 18px; fill: white; flex-shrink: 0; }
+    .wa-float-pulse {
+      position: absolute; inset: 0; border-radius: 50px;
+      background: rgba(37,211,102,0.3);
+      animation: waPulse 2s ease-in-out infinite; z-index: -1;
+    }
+    @keyframes waPulse { 0%,100%{transform:scale(1);opacity:.6} 50%{transform:scale(1.1);opacity:0} }
+
+    .wa-banner {
+      display: flex; align-items: center; gap: 14px;
+      background: rgba(37,211,102,0.07);
+      border: 1px solid rgba(37,211,102,0.28);
+      border-radius: 12px; padding: 14px 20px;
+      margin-top: 4px; max-width: 480px; width: 100%;
+    }
+    .wa-banner-icon { font-size: 22px; }
+    .wa-banner-text { flex: 1; }
+    .wa-banner-title { font-family: var(--fbody); font-weight: 700; font-size: 14px; color:#fff; margin-bottom:2px; }
+    .wa-banner-sub { font-family: var(--fmono); font-size: 10px; color: rgba(37,211,102,0.8); letter-spacing:.1em; }
+    .wa-banner-btn {
+      background: #25d366; color: #fff;
+      font-family: var(--fbody); font-size: 12px; font-weight: 700;
+      padding: 9px 16px; border-radius: 8px;
+      text-decoration: none; white-space: nowrap;
+      transition: all 0.2s; border: none; cursor: pointer;
+    }
+    .wa-banner-btn:hover { background: #1ebe5d; transform: scale(1.04); }
+
+    .modal-wa-step {
+      background: rgba(37,211,102,0.06);
+      border: 1px solid rgba(37,211,102,0.22);
+      border-radius: 10px; padding: 14px 16px; margin: 10px 0;
+      text-align: left;
+    }
+    .modal-wa-step-title { font-family: var(--fmono); font-size: 9px; color: rgba(37,211,102,0.9); letter-spacing:.2em; margin-bottom:6px; }
+    .modal-wa-step-desc { font-size: 13px; color: var(--muted); line-height: 1.7; }
+  </style>
+</head>
+<body>
+
+  <div id="introScreen" class="intro-screen">
+    <canvas id="introCanvas" class="intro-canvas"></canvas>
+    <div class="intro-particles" id="introParticles"></div>
+    <div class="intro-content">
+      <div class="intro-pre" id="introPre">Selamat datang di seleksi</div>
+      <div class="intro-wordmark" id="introWordmark">
+        <span class="intro-tea" id="introTea">TEA</span>
+        <span class="intro-community" id="introCommunity">Community</span>
+      </div>
+      <div class="intro-tagline" id="introTagline">mulai perjalanan mu bersama kami</div>
+      <div class="intro-bar-wrap" id="introBarWrap">
+        <div class="intro-bar"><div class="intro-bar-fill" id="introBarFill"></div></div>
+        <div class="intro-bar-pct" id="introBarPct">0%</div>
+      </div>
+    </div>
+    <div class="intro-grid"></div>
+    <div class="intro-vignette"></div>
+  </div>
+
+  <div id="appRoot" class="app-root hidden">
+
+    <nav class="navbar" id="navbar">
+      <div class="nav-brand">
+        <span class="nav-logo">TEA</span>
+        <span class="nav-dot"></span>
+      </div>
+      <div class="nav-center" id="navLinks">
+        <a class="nav-link" href="#landing">Home</a>
+        <a class="nav-link" href="#formSection">Daftar</a>
+        <a class="nav-link" href="#cardSection">Kartu</a>
+        <a class="nav-link" href="https://chat.whatsapp.com/FrYPryo1gJb6eHbNhXJRvu?mode=gi_t" target="_blank" style="color:#25d366">Grup WA</a>
+      </div>
+      <div class="nav-tag">V2.2</div>
+    </nav>
+
+    <section class="landing-section" id="landing">
+      <div class="landing-bg">
+        <div class="lbg-orb lbg-orb-a"></div>
+        <div class="lbg-orb lbg-orb-b"></div>
+        <div class="lbg-orb lbg-orb-c"></div>
+        <div class="lbg-lines"></div>
+      </div>
+      <div class="landing-inner">
+        <div class="landing-badge reveal">◈ Meh sini</div>
+        <h1 class="landing-heading reveal">
+          <span class="lh-top">Join ke</span>
+          <span class="lh-mid">TEA <em>Community</em></span>
+        </h1>
+        <p class="landing-desc reveal">
+          Mau buat konten edukasi tapi gak cuman astronomi doang?
+          Tenang TEA Community pilihannya, di sini kamu bisa belajar dan dapet
+          banyak preset untuk konten mu.
+        </p>
+        <div class="landing-cta reveal">
+          <button class="btn btn-cta ripple" id="btnStartRegister">
+            <span>Mulai Pendaftaran</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </button>
+          <a class="btn btn-outline ripple" href="#cardSection"><span>Lihat Kartu</span></a>
+        </div>
+
+        <div class="wa-banner reveal">
+          <div class="wa-banner-icon">💬</div>
+          <div class="wa-banner-text">
+            <div class="wa-banner-title">Sudah punya kartu? Join Grup WA!</div>
+            <div class="wa-banner-sub">GRUP RESMI · TEA COMMUNITY</div>
+          </div>
+          <a class="wa-banner-btn" href="https://chat.whatsapp.com/FrYPryo1gJb6eHbNhXJRvu?mode=gi_t" target="_blank">Join Sekarang</a>
+        </div>
+
+        <div class="landing-stats reveal">
+          <div class="ls-item"><span class="ls-n">500+</span><span class="ls-l">Members</span></div>
+          <div class="ls-sep"></div>
+          <div class="ls-item"><span class="ls-n">1</span><span class="ls-l">Tier</span></div>
+          <div class="ls-sep"></div>
+          <div class="ls-item"><span class="ls-n">100%</span><span class="ls-l">Verified</span></div>
+        </div>
+      </div>
+      <div class="landing-scroll">
+        <div class="ls-line"></div>
+        <span>SCROLL</span>
+      </div>
+    </section>
+
+    <section class="form-section" id="formSection">
+      <div class="section-header reveal">
+        <div class="sh-tag">PENDAFTARAN</div>
+        <h2 class="sh-title">Formulir Member</h2>
+      </div>
+      <div class="step-bar reveal" id="stepBar">
+        <div class="sb-track"><div class="sb-fill" id="sbFill"></div></div>
+        <div class="sb-steps">
+          <div class="sb-step active" data-s="1"><span class="sbs-n">1</span><span class="sbs-l">Identitas</span></div>
+          <div class="sb-step" data-s="2"><span class="sbs-n">2</span><span class="sbs-l">Detail</span></div>
+          <div class="sb-step" data-s="3"><span class="sbs-n">3</span><span class="sbs-l">Konfirmasi</span></div>
+        </div>
+      </div>
+      <div class="form-card reveal" id="formCard">
+        <div class="fc-glow"></div>
+        <div class="form-step active" id="fstep1">
+          <div class="fstep-head"><span class="fsh-n">01</span><h3>Identitas Kamu</h3></div>
+          <div class="fg">
+            <div class="fgroup">
+              <label class="flabel" for="fNama">Nama Lengkap <span>*</span></label>
+              <input class="finput" id="fNama" type="text" placeholder="Nama kamu" autocomplete="off" />
+              <div class="ferr" id="errNama"></div>
+            </div>
+            <div class="fgroup">
+              <label class="flabel" for="fUsername">Username TikTok <span>*</span></label>
+              <div class="finput-wrap">
+                <span class="finput-pre">@</span>
+                <input class="finput has-pre" id="fUsername" type="text" placeholder="username" autocomplete="off" />
+              </div>
+              <div class="ferr" id="errUsername"></div>
+            </div>
+          </div>
+        </div>
+        <div class="form-step" id="fstep2">
+          <div class="fstep-head"><span class="fsh-n">02</span><h3>Detail</h3></div>
+          <div class="fg">
+            <div class="fgroup">
+              <label class="flabel" for="fUmur">Umur <span>*</span></label>
+              <input class="finput" id="fUmur" type="number" placeholder="17" min="13" max="40" />
+              <div class="ferr" id="errUmur"></div>
+            </div>
+            <div class="fgroup full">
+              <label class="flabel" for="fAlasan">Alasan Bergabung <span>*</span></label>
+              <textarea class="finput ftextarea" id="fAlasan" placeholder="Ceritakan motivasimu bergabung TEA Community..."></textarea>
+              <div class="ferr" id="errAlasan"></div>
+            </div>
+          </div>
+        </div>
+        <div class="form-step" id="fstep3">
+          <div class="fstep-head"><span class="fsh-n">03</span><h3>Konfirmasi</h3></div>
+          <div class="fg">
+            <div class="fgroup full">
+              <div class="confirm-box" id="confirmBox"></div>
+            </div>
+            <div class="fgroup full">
+              <label class="check-label">
+                <input type="checkbox" id="fAgree" />
+                <span class="check-box"></span>
+                <span class="check-text">Saya menyetujui syarat & ketentuan TEA Community dan berkomitmen aktif berkontribusi.</span>
+              </label>
+              <div class="ferr" id="errAgree"></div>
+            </div>
+          </div>
+        </div>
+        <div class="form-nav">
+          <button class="btn btn-outline ripple" id="btnBack" style="visibility:hidden">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+            <span>Kembali</span>
+          </button>
+          <span class="fnav-step" id="fnavStep">1 / 3</span>
+          <button class="btn btn-cta ripple" id="btnNext">
+            <span>Lanjut</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card-section" id="cardSection">
+      <div class="section-header reveal">
+        <div class="sh-tag">MEMBER CARD</div>
+        <h2 class="sh-title">Kartu Anggota</h2>
+      </div>
+      <div class="card-area reveal" id="cardArea"></div>
+      <div class="card-actions reveal" id="cardActions" style="display:none">
+        <button class="btn btn-cta ripple" id="btnExport">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+          <span>Download HD</span>
+        </button>
+        <a class="btn-wa ripple" href="https://chat.whatsapp.com/FrYPryo1gJb6eHbNhXJRvu?mode=gi_t" target="_blank">
+          <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          <span>Join Grup WA</span>
+        </a>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span class="footer-brand">TEA · SELEKSI MEMBER</span>
+      <span class="footer-copy">© 2026 TEA Community</span>
+    </footer>
+
+  </div>
+
+  <!-- MODAL SUCCESS -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal-box">
+      <div class="modal-glow"></div>
+      <div class="modal-icon">✓</div>
+      <h3 class="modal-title">Pendaftaran Berhasil!</h3>
+      <p class="modal-sub">Selamat bergabung di TEA Community.</p>
+      <div class="modal-mid" id="modalMid"></div>
+      <div class="modal-wa-step">
+        <div class="modal-wa-step-title">LANGKAH SELANJUTNYA</div>
+        <div class="modal-wa-step-desc">
+          1. Download/Screenshot kartu member kamu<br>
+          2. Join grup WhatsApp resmi TEA<br>
+          3. Kirim kartu sebagai bukti pendaftaran ✅
+        </div>
+      </div>
+      <div class="modal-btns">
+        <button class="btn btn-cta ripple" id="modalDownload">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+          Download Kartu
+        </button>
+        <a class="btn-wa ripple" href="https://chat.whatsapp.com/FrYPryo1gJb6eHbNhXJRvu?mode=gi_t" target="_blank">
+          <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          Join Grup WA
+        </a>
+        <button class="btn btn-outline ripple" id="modalClose">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <!-- FLOATING WA BUTTON -->
+  <a class="wa-float" id="waFloat" href="https://chat.whatsapp.com/FrYPryo1gJb6eHbNhXJRvu?mode=gi_t" target="_blank">
+    <div class="wa-float-pulse"></div>
+    <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+    <span>Join Grup WA</span>
+  </a>
+
+  <script type="module" src="app.js"></script>
+  <script>
+    // Show floating WA button after intro completes (~4s)
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        const f = document.getElementById('waFloat');
+        if (f) f.classList.add('show');
+      }, 4200);
+    });
+  </script>
+</body>
+</html>
